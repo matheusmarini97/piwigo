@@ -1,0 +1,38 @@
+networks:
+    piwigo-network:
+        external: false
+
+services:
+    piwigo:
+        image: lscr.io/linuxserver/piwigo:latest
+        container_name: piwigo
+        environment:
+        - PUID=1000
+        - PGID=1000
+        - TZ=BR
+        networks:
+        - piwigo-network
+        volumes:
+        - /path/to/piwigo/config:/config
+        - /path/to/appdata/gallery:/gallery
+        ports:
+        - 9000:80
+        depends_on:
+        - piwigodb
+        restart: unless-stopped
+   
+    piwigodb:
+        image: mariadb:lts
+        restart: always
+        environment:
+        - MARIADB_RANDOM_ROOT_PASSWORD=true
+        - MARIADB_USER=piwigodb_user
+        - MARIADB_DATABASE=piwigodb
+        - MARIADB_PASSWORD=piwigodb_pass 
+        - TZ=BR
+        networks:
+        - piwigo-network
+        ports:
+        - 3306:3306
+        volumes:
+        - ./piwigo-data/mysql:/var/lib/mysql
